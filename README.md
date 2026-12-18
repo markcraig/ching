@@ -28,3 +28,12 @@ From the `README` uploaded on February 6, 2005:
 
 One day, CGI stopped working.
 This version still goes back to the server to get the oracle's answer.
+
+The French partials in `partials/fr/` contain hexagram formulas and line
+summaries from P.-L.-F. Philastre's 1885/1893 translation, transcribed from
+[Chine ancienne](https://www.chineancienne.fr/king/yi-king-yijing-trad-p-l-f-philastre/).
+
+The reader offers English and French. On this static site, the initial
+language follows the browser's preferred languages (an approximation of the
+`Accept-Language` request header) and falls back to English when neither is
+preferred. A compact, flag-labeled dropdown lets readers switch languages.

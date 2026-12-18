@@ -11,6 +11,12 @@
 <body>
     <main>
         <div class="container">
+            <div class="d-flex justify-content-end pt-3">
+                <select id="language" class="custom-select custom-select-sm w-auto" aria-label="Language / Langue">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">🇫🇷 Français</option>
+                </select>
+            </div>
             <h1>Ask the Oracle</h1>
             <div class="form-group">
                 <textarea id="query" class="form-control" placeholder="Your question"></textarea>
@@ -94,11 +100,49 @@
             "wei_chi"
         ];
 
+        var translations = {
+            en: {
+                pageTitle: "Ask the Oracle",
+                questionPlaceholder: "Your question",
+                ask: "Ask"
+            },
+            fr: {
+                pageTitle: "Consulter l’oracle",
+                questionPlaceholder: "Votre question",
+                ask: "Demander"
+            }
+        };
+        var currentLanguage = "en";
+        var currentHexagram = null;
+        var contentRequestId = 0;
+
+        function getPreferredLanguage() {
+            var languages = navigator.languages;
+            if (!languages || languages.length === 0) {
+                languages = navigator.language ? [navigator.language] : [];
+            }
+
+            for (var i = 0; i < languages.length; i++) {
+                var language = languages[i].toLowerCase().split("-")[0];
+                if (language === "en" || language === "fr") {
+                    return language;
+                }
+            }
+
+            return "en";
+        }
+
         function getHexagram() {
             return hexagrams[Math.floor(Math.random() * hexagrams.length)];
         };
 
+        function getHexagramUrl(hexagram) {
+            var languagePath = currentLanguage === "fr" ? "fr/" : "";
+            return "./partials/" + languagePath + hexagram + ".html";
+        }
+
         function getHexagramHtml(url) {
+            var requestId = ++contentRequestId;
             var request = new Request(url);
             fetch(request)
                 .then(function (response) {
@@ -108,21 +152,45 @@
                     return response.text();
                 })
                 .then(function (html) {
-                    document.getElementById("answer").innerHTML = html;
+                    if (requestId === contentRequestId) {
+                        document.getElementById("answer").innerHTML = html;
+                    }
                 })
                 .catch(function (error) {
                     console.log(error);
                 });
         }
 
+        function setLanguage(language) {
+            currentLanguage = language === "fr" ? "fr" : "en";
+            var text = translations[currentLanguage];
+
+            document.documentElement.lang = currentLanguage;
+            document.title = text.pageTitle;
+            document.querySelector("h1").textContent = text.pageTitle;
+            document.getElementById("query").placeholder = text.questionPlaceholder;
+            document.getElementById("button").textContent = text.ask;
+
+            if (currentHexagram) {
+                getHexagramHtml(getHexagramUrl(currentHexagram));
+            }
+        }
+
         window.addEventListener("load", function () {
+            var languageSelect = document.getElementById("language");
+            languageSelect.value = getPreferredLanguage();
+            setLanguage(languageSelect.value);
+            languageSelect.addEventListener("change", function () {
+                setLanguage(languageSelect.value);
+            });
+
             document.getElementById('query').focus();
             document.getElementById("query").value = "";
             document.getElementById('button').addEventListener('click', function (event) {
                 event.preventDefault();
                 if (document.getElementById("query").value) {
-                    var hexagram = getHexagram();
-                    getHexagramHtml("./partials/" + hexagram + ".html");
+                    currentHexagram = getHexagram();
+                    getHexagramHtml(getHexagramUrl(currentHexagram));
                 }
             });
         });
